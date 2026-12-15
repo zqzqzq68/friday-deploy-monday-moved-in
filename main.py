@@ -8,17 +8,25 @@ LINE = (
 )
 
 
+def write_entry(directory: str) -> str:
+    """Write LINE (plus a trailing newline) into directory/entry.txt."""
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "entry.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    return path
+
+
 def main() -> None:
+    # The gate caps the entry at 140 characters; fail loudly if a future
+    # edit of the joke ever crosses it instead of submitting an invalid line.
     assert 1 <= len(LINE) <= 140, len(LINE)
     try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        write_entry("/output")
     except OSError:
-        os.makedirs("output", exist_ok=True)
-        with open("output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        # Local runs may not be able to create /output; mirror the layout
+        # under ./output so the result is still inspectable.
+        write_entry("output")
     print(LINE)
 
 
